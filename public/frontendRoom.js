@@ -377,7 +377,6 @@ socket.on('showAnswer', ({player, answer, judge, widthS}) => {
   clearInterval(interval);
 
   field = document.querySelector('#questionField')
-  field.innerHTML += `<div>Answer: ${escapeHtml(answer)}</div>`
 
   // No timer is actually running server-side while the judge reviews —
   // clear the leftover progress bar from the answer phase instead of

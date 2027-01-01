@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вікторина</title><meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#f4f3ff;--fg:#1b1a2e;--mut:#6c6a88;--card:rgba(255,255,255,.72);--cb:rgba(110,100,200,.2);--in:#fff;--ac:#6c4cff;--ac2:#00a8ff;--acfg:#fff;--ok:#18a864;--bad:#e5484d;--sh:0 12px 32px rgba(80,60,180,.14);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0d1a;--fg:#f0eefc;--mut:#a09eba;--card:rgba(34,32,60,.72);--cb:rgba(150,140,255,.2);--in:rgba(255,255,255,.06);--ac:#8b7dff;--ac2:#35c9ff;--acfg:#0b0a14;--sh:0 12px 32px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#0e0d1a;--fg:#f0eefc;--mut:#a09eba;--card:rgba(34,32,60,.72);--cb:rgba(150,140,255,.2);--in:rgba(255,255,255,.06);--ac:#8b7dff;--ac2:#35c9ff;--acfg:#0b0a14;--sh:0 12px 32px rgba(0,0,0,.5)}
+html{background:var(--bg)}
+html,body{margin:0;color:var(--fg);font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{min-height:100vh;min-height:100dvh;background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(520px 380px at 8% 0%,color-mix(in srgb,var(--ac) 30%,transparent),transparent),radial-gradient(520px 420px at 100% 100%,color-mix(in srgb,var(--ac2) 26%,transparent),transparent);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-2%,2%) scale(1.08)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-6deg)}}
+@keyframes beat{50%{transform:scale(1.18)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 12%,transparent)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,90,95,.55)}100%{box-shadow:0 0 0 24px rgba(255,90,95,0)}}
+@keyframes bounce{from{opacity:0;transform:scale(.3)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#app{max-width:880px;margin:0 auto;padding:14px}
+h1{font-size:2.1rem;font-weight:800;margin:.3em 0;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2,h3{margin:.4em 0}
+.card{background:var(--card);border:1px solid var(--cb);border-radius:20px;padding:16px;margin:12px 0;box-shadow:var(--sh);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:var(--fg);background:var(--in);border:1px solid var(--cb);border-radius:12px;padding:11px 13px;max-width:100%;box-sizing:border-box;transition:border-color .2s,box-shadow .2s,transform .15s,filter .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+button{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acfg);border:0;cursor:pointer;font-weight:700;box-shadow:0 6px 16px color-mix(in srgb,var(--ac) 35%,transparent)}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.07)}button:active:not(:disabled){transform:scale(.96)}button:disabled{opacity:.45;cursor:default;box-shadow:none}
+button.sec{background:var(--in);color:var(--fg);border:1px solid var(--cb);box-shadow:none}button.bad{background:var(--bad);color:#fff;box-shadow:none}button.ok{background:var(--ok);color:#fff;box-shadow:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}.grow{flex:1 1 160px!important;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.grid button,.tbl button{padding:22px 4px;font-size:1.4rem;font-weight:800;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i,0)*40ms)}
+.grid button.used,.tbl button.used{opacity:.18;filter:grayscale(1);box-shadow:none}.grid button:disabled:not(.used),.tbl button:disabled:not(.used){opacity:.7}
+#app.wide{max-width:none;padding:10px}
+.board{display:flex;flex-direction:column;min-height:calc(100dvh - 150px)}
+.tblwrap{flex:1;display:flex;flex-direction:column;overflow-x:auto}
+.tbl{flex:1;display:grid;gap:8px;grid-template-columns:repeat(var(--n),minmax(84px,1fr));grid-template-rows:auto repeat(var(--r),1fr)}
+.tbl button{height:100%;min-height:56px;padding:6px;font-size:clamp(1.1rem,3vw,2rem)}
+.th{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;padding:8px;min-height:44px;border-radius:12px;background:var(--in);border:1px solid var(--cb);font-size:clamp(.85rem,1.6vw,1.25rem)}
+.mut{color:var(--mut)}.big{font-size:1.3rem;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
+.timer{font-size:2.6rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--ac)}.timer.low{color:var(--bad);animation:beat 1s infinite}
+.bar{height:8px;border-radius:99px;background:var(--cb);overflow:hidden;margin:4px 0 14px}.bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s linear}
+.pl{display:flex;gap:8px;overflow-x:auto;padding:6px 4px}.pl div{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--cb);border-radius:99px;padding:5px 14px 5px 5px;white-space:nowrap}.pl .turn{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transparent);animation:glow 2s ease-in-out infinite}
+img,video{max-width:100%;max-height:50vh;border-radius:14px;display:block;margin:10px auto;box-shadow:var(--sh);animation:rise .5s both}audio{width:100%}
+.buzz{width:100%;padding:30px;font-size:1.7rem;letter-spacing:.04em;background:linear-gradient(135deg,#ff5a5f,#ff9a3c);color:#fff;animation:ring 1.3s infinite}
+.opt{display:block;width:100%;margin:8px 0;text-align:left}
+.optv{padding:10px 14px;margin:8px 0;border:1px solid var(--cb);border-radius:12px;background:var(--in)}
+.wide{overflow-x:auto}
+.av{display:inline-flex;align-items:center;justify-content:center;width:var(--s,34px);height:var(--s,34px);border-radius:50%;background-size:cover;background-position:center;color:#fff;font-weight:800;font-size:calc(var(--s,34px)*.45);flex:none;box-shadow:0 0 0 2px var(--cb)}
+.avbtn{display:flex;align-items:center;gap:10px;background:var(--in);color:var(--fg);border:1px solid var(--cb);box-shadow:none;padding:5px 14px 5px 5px;border-radius:99px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--in);border:1px solid var(--cb);border-radius:99px;padding:4px 14px 4px 4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:start}
+.roomv{display:flex;flex-direction:column;min-height:calc(100dvh - 28px)}
+#app.wide .roomv{min-height:calc(100dvh - 20px)}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center}
+.stage>.board{flex:1}
+@media(max-width:640px){.cols{grid-template-columns:1fr}.stage>.board{flex:none}.board{min-height:0}.tblwrap{flex:none}.tbl{flex:none;grid-template-rows:auto repeat(var(--r),72px)}}
+.side{display:flex;flex-direction:column;gap:12px;margin-top:12px}.side button{padding:40px 14px;font-size:1.35rem;border-radius:20px}
+.room{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--in);border:1px solid var(--cb);border-radius:14px;padding:12px;margin:8px 0;transition:transform .2s,box-shadow .2s}.room:hover{transform:translateY(-2px);box-shadow:var(--sh)}.room b{display:block}
+.res{animation:bounce .7s cubic-bezier(.3,1.5,.5,1) both}.res.good{color:var(--ok)}.res.miss{color:var(--bad)}
+.rank{display:flex;align-items:center;gap:10px;padding:8px 0;animation:rise .5s both;animation-delay:calc(var(--i,0)*120ms)}
+.enter>*>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}.enter>*>*:nth-child(2){animation-delay:.07s}.enter>*>*:nth-child(3){animation-delay:.14s}.enter>*>*:nth-child(4){animation-delay:.21s}.enter>*>*:nth-child(n+5){animation-delay:.28s}
+.cf{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;z-index:50;pointer-events:none;animation:fall linear forwards}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">Завантаження…</div>
+<script>
+const $=s=>document.querySelector(s);
+function h(t,p,...c){const e=document.createElement(t);for(const k in p||{}){const v=p[k];if(k==='on')for(const ev in v)e.addEventListener(ev,v[ev]);else if(k==='cls')e.className=v;else if(k==='text')e.textContent=v;else if(k.slice(0,5)==='data-')e.setAttribute(k,v);else e[k]=v}c.flat().forEach(x=>x!=null&&x!==false&&e.append(x.nodeType?x:document.createTextNode(x)));return e}
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let myAv=LS.get('av','');
+let uid,name=LS.get('name',''),code,isHost=false,S=null,view='home',hostStart=0,packs=LS.get('packs',[]),draft=null,unsubs=[],lastSig='';
+const norm=s=>String(s==null?'':s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const Q=()=>S.pack.rounds[S.q.ri].questions[S.q.qi];
+const pids=()=>S.order.filter(x=>S.players[x]);
+const ansText=q=>q.atype==='choice'?(q.options||[])[q.correct]:q.atype==='bool'?(String(q.answer)==='true'?'Правильно':'Неправильно'):String(q.answer||'').split('|')[0];
+const PAL=['#6c4cff','#00a8ff','#e5484d','#ff9a3c','#18a864','#c14fd9','#0aa5a5'];
+function avatar(p,sz){const e=h('span',{cls:'av'});e.style.setProperty('--s',(sz||34)+'px');
+  if(p&&p.av)e.style.backgroundImage='url('+p.av+')';else{const n=String(p&&p.name||'?');let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))%997;e.style.background=PAL[x%PAL.length];e.textContent=n.trim().charAt(0).toUpperCase()}
+  return e}
+async function photoToAv(f){const bm=await createImageBitmap(f);const c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(bm.width,bm.height);c.getContext('2d').drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,160,160);return c.toDataURL('image/jpeg',.75)}
+function avPicker(onSet){const inp=h('input',{type:'file',accept:'image/*',style:'display:none',on:{change:async e=>{const f=e.target.files[0];if(!f)return;try{myAv=await photoToAv(f);LS.set('av',myAv);if(onSet)onSet(myAv);render()}catch(x){alert('Не вдалося обробити фото')}}}});
+  return h('span',{},inp,h('button',{cls:'avbtn',title:'Змінити фото',on:{click:()=>inp.click()}},avatar({name,av:myAv},72),h('span',{text:'Змінити фото'})))}
+const okUrl=u=>/^(https:\/\/|\/media\/)/.test(u||'');
+
+uid=null;try{uid=sessionStorage.getItem('uid');if(!uid){uid=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('uid',uid)}}catch(e){uid=Math.random().toString(36).slice(2)}
+function tick(){const rem=S&&S.deadline?S.deadline-Date.now()-skew:0;
+  document.querySelectorAll('[data-dl]').forEach(e=>{e.textContent=S&&S.deadline?Math.max(0,Math.ceil(rem/1000)):'';e.classList.toggle('low',!!S&&!!S.deadline&&rem<=3000)});
+  document.querySelectorAll('[data-bar]').forEach(e=>{const t=(S.phase==='buzz'?S.buzz:S.phase==='answer'?S.ans:4.5)*1000;e.style.width=Math.max(0,Math.min(100,rem/t*100))+'%'})}
+let ws,skew=0;
+function conn(first){return new Promise((ok,no)=>{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+ ws.onopen=()=>{ws.send(JSON.stringify(first));ok()};ws.onerror=()=>no();
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.err){alert(m.err);return}S=m.s;skew=S.now-Date.now();code=S.code;isHost=S.host===uid;view='room';render()};
+ ws.onclose=()=>{if(S&&view==='room')setTimeout(()=>conn({t:'join',code,name,uid,av:myAv}).catch(()=>{}),1500)}})}
+function send(a){if(ws&&ws.readyState===1)ws.send(JSON.stringify(a))}
+function createRoom(pack){conn({t:'create',pack,name,uid,av:myAv}).catch(()=>alert('Немає зʼєднання з сервером'))}
+function joinRoom(c){conn({t:'join',code:c.trim(),name,uid,av:myAv}).catch(()=>alert('Немає зʼєднання з сервером'))}
+/* ---------- views ---------- */
+let lastKey='';
+function confetti(){const c=['#6c4cff','#00b4ff','#ff5a5f','#ffb020','#18a864'];for(let i=0;i<48;i++){const e=h('div',{cls:'cf'});e.style.cssText='left:'+Math.random()*100+'vw;background:'+c[i%5]+';animation-duration:'+(2.2+Math.random()*2)+'s;animation-delay:'+Math.random()*.8+'s';document.body.append(e);setTimeout(()=>e.remove(),5000)}}
+function render(){const r=$('#app');r.className=view==='room'&&S&&S.phase==='board'?'wide':'';lastSig=JSON.stringify(S);
+  const k=view+(S?S.phase+(S.q?S.q.ri+'.'+S.q.qi+(S.failed||[]).length:''):'');
+  const v=h('div',{cls:'view'+(k!==lastKey?' enter':'')},view==='home'?home():view==='play'?play():view==='packs'?packsView():view==='editor'?editor():room());
+  if(k!==lastKey&&view==='room'&&S&&S.phase==='end')confetti();lastKey=k;r.replaceChildren(v)}
+const need=()=>{if(!name.trim()){alert('Введіть ім’я');return false}return true};
+const nameBox=()=>h('div',{cls:'card'},h('div',{cls:'row'},avPicker(),h('input',{placeholder:'Ваше ім’я',value:name,className:'grow',maxLength:20,on:{input:e=>{name=e.target.value;LS.set('name',name)}}})));
+const imp=()=>h('label',{},h('span',{cls:'mut',text:'Імпорт .json: '}),h('input',{type:'file',accept:'.json,application/json',on:{change:async e=>{try{const p=JSON.parse(await e.target.files[0].text());if(!p.rounds)throw 0;packs.push(p);LS.set('packs',packs);render()}catch(x){alert('Невірний файл паку')}}}}));
+const back=()=>h('button',{cls:'sec',text:'← Назад',on:{click:()=>{view='home';render()}}});
+function home(){const list=h('div',{id:'rooms'},h('p',{cls:'mut',text:'Завантаження…'}));loadRooms(list);
+  return h('div',{},h('h1',{text:'Вікторина'}),nameBox(),h('div',{cls:'cols'},
+    h('div',{cls:'side'},h('button',{text:'▶ Грати',on:{click:()=>{view='play';render()}}}),h('button',{cls:'sec',text:'✎ Створити пак',on:{click:()=>{view='packs';render()}}})),
+    h('div',{cls:'card'},h('h3',{text:'Доступні кімнати'}),list)))}
+async function loadRooms(el){try{const l=await(await fetch('/rooms',{cache:'no-store'})).json();
+  el.replaceChildren(...(l.length?l.map(r=>h('div',{cls:'room'},h('div',{},h('b',{text:r.pack+' · '+r.code}),h('span',{cls:'mut',text:'Ведучий: '+(r.host||'?')+' · гравців: '+r.n+' · питань: '+r.q+(r.phase==='lobby'?'':' · гра триває')})),
+    h('button',{text:r.phase==='lobby'?'Приєднатися':'Йде гра',disabled:r.phase!=='lobby',on:{click:()=>need()&&joinRoom(r.code)}}))):[h('p',{cls:'mut',text:'Поки немає відкритих кімнат. Натисніть «Грати», щоб створити свою.'})]))}catch(e){el.textContent='Не вдалося завантажити список кімнат'}}
+setInterval(()=>{if(view==='home'){const el=$('#rooms');if(el)loadRooms(el)}},2000);
+function play(){const ps=h('select',{className:'grow'},packs.map((p,i)=>h('option',{value:i,text:(p.name||'Без назви')+' ('+p.rounds.reduce((a,r)=>a+r.questions.length,0)+' пит.)'})));
+  return h('div',{},h('h1',{text:'Грати'}),nameBox(),h('div',{cls:'card'},h('h3',{text:'Нова кімната'}),
+    packs.length?h('div',{cls:'row'},ps,h('button',{text:'Створити кімнату',on:{click:()=>{if(need())createRoom(packs[ps.value])}}})):h('p',{cls:'mut',text:'У вас ще немає паків — створіть або імпортуйте.'}),
+    h('div',{cls:'row'},imp(),h('button',{cls:'sec',text:'Створити пак',on:{click:()=>{view='packs';render()}}}))),back())}
+function packsView(){return h('div',{},h('h1',{text:'Паки питань'}),h('div',{cls:'card'},h('div',{cls:'row'},h('button',{text:'+ Новий пак',on:{click:()=>{draft={name:'',rounds:[{name:'Раунд 1',questions:[]}]};view='editor';render()}}}),imp()),
+    packs.map((p,i)=>h('div',{cls:'row',style:'width:100%;margin-top:8px'},h('span',{cls:'grow',text:(p.name||'Без назви')+' ('+p.rounds.reduce((a,r)=>a+r.questions.length,0)+' пит.)'}),
+     h('button',{cls:'sec',text:'Редагувати',on:{click:()=>{draft=JSON.parse(JSON.stringify(p));draft._i=i;view='editor';render()}}}),
+     h('button',{cls:'sec',text:'Завантажити',on:{click:()=>dl(p)}}),
+     h('button',{cls:'bad',text:'×',on:{click:()=>{packs.splice(i,1);LS.set('packs',packs);render()}}})))),back())}
+function dl(p){h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{type:'application/json'})),download:(p.name||'pack')+'.json'}).click()}
+
+let editing=null,lastDraft=null,lastTheme='';
+function editor(){const d=draft;if(d!==lastDraft){editing=null;lastDraft=d}const sel=h('select',{},d.rounds.map((r,i)=>h('option',{value:i,text:r.name||'Раунд '+(i+1)})));
+  const f={};const I=(k,p)=>f[k]=h('input',p||{});
+  const price=I('price',{type:'number',value:100,style:'width:90px',placeholder:'Ціна'}),media=I('media',{placeholder:'https:// посилання або файл →',className:'grow'}),text=h('textarea',{placeholder:'Текст питання',rows:2,style:'width:100%'}),
+   ans=I('ans',{placeholder:'Відповідь (варіанти через |)',className:'grow'}),opts=h('textarea',{placeholder:'Варіанти, кожен з нового рядка',rows:3,style:'width:100%'}),cor=I('cor',{type:'number',value:1,min:1,style:'width:80px'}),
+   mult=I('mult',{type:'number',value:2,step:.5,style:'width:80px'});
+  const theme=I('theme',{placeholder:'Тема (колонка таблиці)',className:'grow',maxLength:40,value:lastTheme});theme.setAttribute('list','themes');
+  const dlist=h('datalist',{id:'themes'},[...new Set(d.rounds.flatMap(r=>r.questions.map(q=>q.theme).filter(Boolean)))].map(t=>h('option',{value:t})));
+  const qt=h('select',{},['text','image','audio','video'].map(v=>h('option',{value:v,text:{text:'Текст',image:'Картинка',audio:'Звук',video:'Відео'}[v]})));
+  const at=h('select',{},['text','choice','bool'].map(v=>h('option',{value:v,text:{text:'Текстове поле',choice:'Тест',bool:'Правда/Неправда'}[v]})));
+  const tf=h('select',{},h('option',{value:'true',text:'Правильно'}),h('option',{value:'false',text:'Неправильно'}));
+  const bn=h('select',{},[['','Без бонусу'],['pass','Передати іншому гравцю'],['mult','Множник балів'],['safe','Без ризику']].map(([v,t])=>h('option',{value:v,text:t})));
+  const add=()=>{const q={price:+price.value||0,theme:theme.value.trim().slice(0,40),qtype:qt.value,media:qt.value==='text'?'':media.value.trim(),text:text.value.trim(),atype:at.value,bonus:bn.value};
+    if(q.media&&!okUrl(q.media)){alert('Медіа: https:// посилання або завантажений файл');return}
+    if(q.atype==='text')q.answer=ans.value;else if(q.atype==='bool')q.answer=tf.value;else{q.options=opts.value.split('\n').map(x=>x.trim()).filter(Boolean);q.correct=(+cor.value||1)-1;if(q.options.length<2||q.correct>=q.options.length){alert('Потрібно ≥2 варіанти й правильний номер');return}}
+    if(q.bonus==='mult')q.mult=+mult.value||2;if(q.qtype==='text'?!q.text:!q.media){alert(q.qtype==='text'?'Введіть текст питання':'Додайте файл або посилання на медіа');return}
+    if(editing){const o=d.rounds[editing.ri];if(+sel.value===editing.ri)o.questions[editing.qi]=q;else{o.questions.splice(editing.qi,1);d.rounds[sel.value].questions.push(q)}editing=null}else d.rounds[sel.value].questions.push(q);lastTheme=q.theme;render()};
+  if(editing){const q=d.rounds[editing.ri].questions[editing.qi];sel.value=editing.ri;theme.value=q.theme||'';price.value=q.price;qt.value=q.qtype;media.value=q.media||'';text.value=q.text||'';at.value=q.atype;ans.value=q.atype==='text'?q.answer||'':'';
+    if(q.atype==='bool')tf.value=String(q.answer);if(q.atype==='choice'){opts.value=(q.options||[]).join('\n');cor.value=(q.correct||0)+1}bn.value=q.bonus||'';mult.value=q.mult||2}
+  const file=h('input',{type:'file',accept:'image/*,audio/*,video/*',on:{change:async e=>{const f=e.target.files[0];if(!f)return;const r=await fetch('/upload?name='+encodeURIComponent(f.name),{method:'POST',body:f});if(r.ok)media.value=(await r.json()).url;else alert('Не вдалося завантажити (формат або розмір)')}}});
+  const rMedia=h('div',{cls:'row'},media,file),rAns=h('div',{cls:'row'},ans),rTf=h('div',{cls:'row'},h('span',{text:'Правильна відповідь:'}),tf),
+   rOpts=h('div',{},opts,h('div',{cls:'row'},h('span',{text:'№ правильного варіанту:'}),cor)),rMult=h('div',{cls:'row'},h('span',{text:'Коефіцієнт ×'}),mult);
+  const upd=()=>{const sh=(e,v)=>e.style.display=v?'':'none';sh(rMedia,qt.value!=='text');sh(rAns,at.value==='text');sh(rTf,at.value==='bool');sh(rOpts,at.value==='choice');sh(rMult,bn.value==='mult');sh(sel,d.rounds.length>1);
+    text.placeholder=qt.value==='text'?'Текст питання':'Підпис до питання (необов’язково)'};
+  qt.onchange=at.onchange=bn.onchange=upd;upd();
+  const form=h('div',{cls:'card',id:'qform'},h('h3',{text:editing?'Редагування питання':'Нове питання'}),h('div',{cls:'row'},sel,price,qt),h('div',{cls:'row'},theme,dlist),rMedia,text,h('div',{cls:'row'},h('span',{text:'Тип відповіді:'}),at),rAns,rTf,rOpts,h('div',{cls:'row'},h('span',{text:'Бонус:'}),bn),rMult,h('div',{cls:'row'},h('button',{text:editing?'Зберегти зміни':'Додати питання',on:{click:add}}),editing&&h('button',{cls:'sec',text:'Скасувати',on:{click:()=>{editing=null;render()}}})));
+  return h('div',{},h('h1',{text:'Редактор паку'}),
+   h('div',{cls:'row'},h('input',{placeholder:'Назва паку',value:d.name,className:'grow',on:{input:e=>d.name=e.target.value}}),
+    h('button',{cls:'sec',text:'+ Раунд',on:{click:()=>{d.rounds.push({name:'Раунд '+(d.rounds.length+1),questions:[]});render()}}})),
+   d.rounds.map((r,ri)=>h('div',{cls:'card'},h('div',{cls:'row'},h('input',{value:r.name,className:'grow',on:{input:e=>r.name=e.target.value}}),h('button',{cls:'bad',text:'Видалити раунд',on:{click:()=>{editing=null;d.rounds.splice(ri,1);if(!d.rounds.length)d.rounds.push({name:'Раунд 1',questions:[]});render()}}})),
+    r.questions.map((q,qi)=>h('div',{cls:'row'},h('span',{cls:'grow',text:(q.theme?q.theme+' · ':'')+q.price+' · '+q.qtype+'/'+q.atype+(q.bonus?' · '+q.bonus:'')+' · '+(q.text||q.media).slice(0,40)}),h('button',{cls:'sec',text:'Редагувати',on:{click:()=>{editing={ri,qi};render();setTimeout(()=>{const f=$('#qform');f&&f.scrollIntoView({behavior:'smooth'})})}}}),h('button',{cls:'sec',text:'×',on:{click:()=>{editing=null;r.questions.splice(qi,1);render()}}}))))),
+   form,
+   h('div',{cls:'row'},h('button',{text:'Зберегти',on:{click:()=>{const p=JSON.parse(JSON.stringify(d));const i=p._i;delete p._i;if(i==null)packs.push(p);else packs[i]=p;LS.set('packs',packs);view='packs';draft=null;render()}}}),
+    h('button',{cls:'sec',text:'Завантажити .json',on:{click:()=>{const p=JSON.parse(JSON.stringify(d));delete p._i;dl(p)}}}),h('button',{cls:'sec',text:'Назад',on:{click:()=>{view='packs';draft=null;render()}}})))}
+
+function media(q){return h('div',{},q.text&&h('div',{cls:'big',text:q.text}),okUrl(q.media)&&(q.qtype==='image'?h('img',{src:q.media,alt:''}):q.qtype==='audio'?h('audio',{src:q.media,controls:true,autoplay:true}):q.qtype==='video'?h('video',{src:q.media,controls:true,autoplay:true,playsInline:true}):null))}
+function room(){const v=room0();if(!S||v.children.length<2)return v;const [hd,...rest]=[...v.children];v.className='roomv';v.replaceChildren(hd,h('div',{cls:'stage'},rest));return v}
+function room0(){if(!S)return h('div',{text:'Завантаження…'});const P=S.players,ph=S.phase,me=uid,nm=x=>P[x]?P[x].name:'?',isJ=S.judge===me;
+  const bar=h('div',{cls:'pl'},Object.keys(P).map(x=>h('div',{cls:S.turn===x&&ph!=='lobby'&&ph!=='end'?'turn':''},avatar(P[x],48),nm(x)+(x===S.judge?' (суддя)':'')+': ',h('b',{text:P[x].score}))));
+  const head=h('div',{},h('div',{cls:'mut',text:'Кімната '+S.code+' · '+(S.pack.name||'')}),bar);
+  if(ph==='lobby'){const ids=Object.keys(P);
+    return h('div',{},head,h('div',{cls:'card'},h('div',{cls:'big',text:'Код для друзів: '+S.code}),h('div',{cls:'row'},ids.map(x=>h('span',{cls:'chip'},avatar(P[x],44),nm(x)))),h('div',{cls:'row',style:'margin:10px 0'},avPicker(v=>send({t:'avatar',av:v}))),
+     isHost?h('div',{},h('div',{cls:'row'},h('span',{text:'Оцінка:'}),h('select',{on:{change:e=>send({t:'set',auto:e.target.value==='auto'})}},h('option',{value:'auto',text:'Автоматична',selected:S.auto}),h('option',{value:'p',text:'Суддя-гравець',selected:!S.auto}))),
+       !S.auto&&h('div',{cls:'row'},h('span',{text:'Суддя:'}),h('select',{on:{change:e=>send({t:'set',judge:e.target.value||null})}},h('option',{value:'',text:'— оберіть —'}),ids.map(x=>h('option',{value:x,text:nm(x),selected:S.judge===x})))),
+       h('div',{cls:'row'},h('span',{text:'Секунд на взяття:'}),h('input',{type:'number',value:S.buzz,style:'width:70px',on:{change:e=>send({t:'set',buzz:+e.target.value||10})}}),h('span',{text:'на відповідь:'}),h('input',{type:'number',value:S.ans,style:'width:70px',on:{change:e=>send({t:'set',ans:+e.target.value||20})}})),
+       h('button',{text:'Почати гру',disabled:(!S.auto&&!S.judge)||ids.length<(S.auto?1:2),on:{click:()=>send({t:'start'})}})):h('p',{text:'Очікуємо старту від ведучого…'})))}
+  if(ph==='end'){const o=Object.keys(P).filter(x=>x!==S.judge).sort((a,b)=>P[b].score-P[a].score);
+    return h('div',{},head,h('div',{cls:'card'},h('h2',{text:'Гру завершено'}),o.map((x,i)=>h('div',{cls:'big rank',style:'--i:'+i},avatar(P[x],64),(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+nm(x)+' — '+P[x].score)),h('button',{text:'На головну',on:{click:()=>{S=null;view='home';try{ws.close()}catch(e){}render()}}})))}
+  if(ph==='board'){const r=S.pack.rounds[S.ri],mine=S.turn===me,th=[];
+    r.questions.forEach((q,i)=>{let t=th.find(x=>x.n===(q.theme||''));if(!t)th.push(t={n:q.theme||'',q:[]});t.q.push([q,i])});
+    th.forEach(t=>t.q.sort((a,b)=>a[0].price-b[0].price));
+    const btn=(q,i,k)=>h('button',{text:q.price+(q.bonus?' ★':''),style:'--i:'+k,cls:S.used[S.ri+'.'+i]?'used':'',disabled:!mine||S.used[S.ri+'.'+i],on:{click:()=>send({t:'pick',ri:S.ri,qi:i})}});
+    let body;
+    if(th.length===1&&!th[0].n)body=h('div',{cls:'grid'},r.questions.map((q,i)=>btn(q,i,i)));
+    else{const R=Math.max(...th.map(t=>t.q.length));
+      body=h('div',{cls:'tblwrap'},h('div',{cls:'tbl',style:'--n:'+th.length+';--r:'+R},th.map(t=>h('div',{cls:'th',text:t.n||'—'})),[...Array(R).keys()].flatMap(k=>th.map((t,c)=>t.q[k]?btn(t.q[k][0],t.q[k][1],k*th.length+c):h('div',{cls:'empty'})))))}
+    return h('div',{},head,h('div',{cls:'card board'},h('h2',{text:r.name}),h('p',{text:mine?'Ваш хід — оберіть питання':'Обирає: '+nm(S.turn)}),body))}
+  const q=Q(),box=h('div',{cls:'card'},h('div',{cls:'mut',text:(q.theme?q.theme+' · ':'')+q.price+' балів'+({pass:' · бонус: передача',mult:' · ×'+(q.mult||2),safe:' · без ризику'}[q.bonus]||'')}),media(q),
+    q.atype==='choice'&&(ph==='buzz'||ph==='passto'||(ph==='answer'&&S.answerer!==me))&&h('div',{},(q.options||[]).map((o,k)=>h('div',{cls:'optv',text:String.fromCharCode(65+k)+'. '+o}))),
+    isJ&&h('p',{cls:'mut',text:'Правильна відповідь: '+(q.ans||'')}));
+  if(ph==='passto')box.append(S.turn===me?h('div',{},h('p',{text:'Оберіть, хто відповідатиме:'}),pids().filter(x=>x!==me).map(x=>h('button',{cls:'opt',text:nm(x),on:{click:()=>send({t:'to',to:x})}}))):h('p',{text:nm(S.turn)+' обирає відповідача…'}));
+  if(ph==='buzz'){box.append(h('div',{cls:'timer','data-dl':1}),h('div',{cls:'bar'},h('i',{'data-bar':1})),S.note&&h('p',{cls:'mut',text:S.note}),
+    !isJ&&P[me]&&!S.failed.includes(me)?h('button',{cls:'buzz',text:'ВЗЯТИ!',on:{click:()=>send({t:'buzz'})}}):h('p',{cls:'mut',text:'Ви не берете участі в цьому питанні'}))}
+  if(ph==='answer'){box.append(h('div',{cls:'timer','data-dl':1}),h('div',{cls:'bar'},h('i',{'data-bar':1})));
+    if(S.answerer!==me)box.append(h('p',{cls:'row'},avatar(P[S.answerer],56),'Відповідає '+nm(S.answerer)));
+    else if(q.atype==='text'){const i=h('input',{placeholder:'Ваша відповідь',style:'width:100%',autofocus:true,on:{keydown:e=>e.key==='Enter'&&send({t:'ans',v:i.value})}});box.append(i,h('button',{text:'Відповісти',on:{click:()=>send({t:'ans',v:i.value})}}))}
+    else if(q.atype==='choice')box.append(...(q.options||[]).map((o,k)=>h('button',{cls:'opt',text:o,on:{click:()=>send({t:'ans',v:k})}})));
+    else box.append(h('div',{cls:'row'},h('button',{cls:'ok',text:'Правильно',on:{click:()=>send({t:'ans',v:'true'})}}),h('button',{cls:'bad',text:'Неправильно',on:{click:()=>send({t:'ans',v:'false'})}})))}
+  if(ph==='judge')box.append(h('p',{cls:'big',text:nm(S.answerer)+': «'+S.given+'»'}),isJ?h('div',{cls:'row'},h('button',{cls:'ok',text:'Вірно',on:{click:()=>send({t:'judge',ok:true})}}),h('button',{cls:'bad',text:'Невірно',on:{click:()=>send({t:'judge',ok:false})}})):h('p',{cls:'mut',text:'Суддя оцінює відповідь…'}));
+  if(ph==='reveal'){const R=S.res;box.append(h('p',{cls:'big res '+(R&&R.ok?'good':'miss'),text:R?(R.ok?'✓ '+nm(R.who)+' +'+R.pts:'✗ '+nm(R.who)+(R.pts?' '+R.pts:'')):'Ніхто не взяв питання'}),h('p',{text:'Відповідь: '+(q.ans||'')}))}
+  return h('div',{},head,box)}
+render();setInterval(tick,400);
+</script></body></html>
